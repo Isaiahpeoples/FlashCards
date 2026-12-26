@@ -12,6 +12,7 @@ import {
 import { Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DemoUserButton from "@/components/DemoUserButton";
+import DemoResetGate from "@/components/DemoResetGate";
 import { cn } from "@/lib/utils";
 
 const navLinkClass =
@@ -82,6 +83,7 @@ export default function SiteHeader() {
             </SignUpButton>
           </SignedOut>
           <SignedIn>
+            <DemoResetGate variant="ghost" />
             <Button variant="ghost" className="md:hidden" asChild>
               <Link href="/dashboard">Dashboard</Link>
             </Button>

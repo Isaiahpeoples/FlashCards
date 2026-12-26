@@ -1,8 +1,7 @@
 import { clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { seedDemoDecksIfEmpty } from "@/db/queries/demo";
-
-const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || "demo@flashcards.dev";
+import { DEMO_USER_EMAIL } from "@/lib/demoAccount";
+import { resetDemoAccount } from "@/lib/resetDemoAccount";
 
 export async function POST() {
   try {
@@ -20,7 +19,7 @@ export async function POST() {
       );
     }
 
-    await seedDemoDecksIfEmpty(demoUser.id);
+    await resetDemoAccount(demoUser.id);
 
     const signInToken = await client.signInTokens.createSignInToken({
       userId: demoUser.id,

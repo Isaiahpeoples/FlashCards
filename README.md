@@ -74,7 +74,7 @@ Users can:
 - 🃏 **Study mode** – Flip cards, shuffle, mark answers, finish on the last card, and save the last score.
 - ✨ **AI generation** – Pro users can generate cards from a deck description, with toast feedback.
 - 💳 **Free and Pro plans** – Free accounts can keep 3 decks. Pro unlocks unlimited decks and AI.
-- 👤 **Demo account** – One-click demo sign-in with sample decks.
+- 👤 **Demo account** – One-click demo sign-in with sample decks, plus a reset that restores the free plan.
 - 📱 **Responsive UI** – Layouts for phone, tablet, and desktop, plus loading, error, and 404 pages.
 
 <br/>
@@ -89,6 +89,8 @@ Password: FlashCardsDemo2026!
 ```
 
 The demo account is seeded with Spanish Basics, World Capitals, and Study Skills decks.
+
+Each **Try the demo** sign-in resets the account to the free plan and original sample decks. While signed in as the demo user, use **Reset demo** to do the same without leaving the session. This keeps Pro, extra decks, and study scores from carrying over to the next visitor.
 
 <br/>
 
@@ -114,6 +116,7 @@ CLERK_SECRET_KEY=
 
 # Optional demo account
 DEMO_USER_EMAIL=demo@flashcards.dev
+NEXT_PUBLIC_DEMO_USER_EMAIL=demo@flashcards.dev
 
 # Database (Neon + Drizzle)
 DATABASE_URL=
