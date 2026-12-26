@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { db } from "@/db";
 import { cardsTable, decksTable } from "@/db/schema";
 import { eq, and, desc } from "drizzle-orm";
+import { touchDeck } from "./decks";
 
 export async function getCardsByDeckId(deckId: number) {
   const { userId } = await auth();
@@ -74,7 +75,48 @@ export async function createCard(data: {
     })
     .returning();
 
+  await touchDeck(data.deckId);
+
   return newCard[0];
+}
+
+export async function createCards(
+  deckId: number,
+  cards: { front: string; back: string }[]
+) {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+
+  const deck = await db
+    .select()
+    .from(decksTable)
+    .where(and(eq(decksTable.id, deckId), eq(decksTable.userId, userId)))
+    .limit(1);
+
+  if (!deck.length) {
+    throw new Error("Deck not found or unauthorized");
+  }
+
+  if (cards.length === 0) {
+    return [];
+  }
+
+  const createdCards = await db
+    .insert(cardsTable)
+    .values(
+      cards.map((card) => ({
+        deckId,
+        front: card.front,
+        back: card.back,
+      }))
+    )
+    .returning();
+
+  await touchDeck(deckId);
+
+  return createdCards;
 }
 
 export async function updateCard(
@@ -107,6 +149,10 @@ export async function updateCard(
     .where(eq(cardsTable.id, cardId))
     .returning();
 
+  if (updatedCard[0]) {
+    await touchDeck(updatedCard[0].deckId);
+  }
+
   return updatedCard[0] || null;
 }
 
@@ -129,4 +175,5 @@ export async function deleteCard(cardId: number) {
   }
 
   await db.delete(cardsTable).where(eq(cardsTable.id, cardId));
+  await touchDeck(cardWithDeck[0].cards.deckId);
 }

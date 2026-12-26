@@ -17,7 +17,9 @@ export async function getUserDecks() {
       userId: decksTable.userId,
       createdAt: decksTable.createdAt,
       updatedAt: decksTable.updatedAt,
-      cardCount: sql<number>`COUNT(${cardsTable.id})`.as('cardCount'),
+      lastStudiedAt: decksTable.lastStudiedAt,
+      lastAccuracy: decksTable.lastAccuracy,
+      cardCount: sql<number>`COUNT(${cardsTable.id})`.as("cardCount"),
     })
     .from(decksTable)
     .leftJoin(cardsTable, eq(decksTable.id, cardsTable.deckId))
@@ -122,7 +124,46 @@ export async function updateDeck(
 
   const updatedDeck = await db
     .update(decksTable)
-    .set(data)
+    .set({
+      ...data,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(decksTable.id, deckId), eq(decksTable.userId, userId)))
+    .returning();
+
+  return updatedDeck[0] || null;
+}
+
+export async function touchDeck(deckId: number) {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+
+  await db
+    .update(decksTable)
+    .set({ updatedAt: new Date() })
+    .where(and(eq(decksTable.id, deckId), eq(decksTable.userId, userId)));
+}
+
+export async function saveStudyResult(
+  deckId: number,
+  result: { correct: number; incorrect: number; accuracy: number }
+) {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+
+  const updatedDeck = await db
+    .update(decksTable)
+    .set({
+      lastStudiedAt: new Date(),
+      lastCorrect: result.correct,
+      lastIncorrect: result.incorrect,
+      lastAccuracy: result.accuracy,
+      updatedAt: new Date(),
+    })
     .where(and(eq(decksTable.id, deckId), eq(decksTable.userId, userId)))
     .returning();
 

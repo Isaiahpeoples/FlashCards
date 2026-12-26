@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Sparkles, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { generateAIFlashcardsAction } from "../actions";
 
 interface AIGenerationButtonProps {
@@ -29,9 +30,7 @@ export default function AIGenerationButton({
 
   const handleGenerate = async () => {
     if (!hasDescription) {
-      alert(
-        "Please add a description to your deck before generating AI flashcards."
-      );
+      toast.error("Add a deck description before generating AI flashcards.");
       return;
     }
 
@@ -40,24 +39,20 @@ export default function AIGenerationButton({
       const result = await generateAIFlashcardsAction({ deckId });
 
       if (result.success) {
-        // Success - cards will be automatically shown due to revalidatePath
-        console.log(
-          `Generated ${result.cards?.length || 0} cards successfully`
+        toast.success(
+          `Generated ${result.cards?.length || 0} flashcards successfully.`
         );
       } else {
-        // Handle error
-        console.error("AI Generation failed:", result.error);
-        alert(result.error); // TODO: Replace with proper toast notification
+        toast.error(result.error || "Failed to generate flashcards.");
       }
     } catch (error) {
       console.error("AI Generation error:", error);
-      alert("Failed to generate flashcards. Please try again."); // TODO: Replace with proper toast notification
+      toast.error("Failed to generate flashcards. Please try again.");
     } finally {
       setIsGenerating(false);
     }
   };
 
-  // If deck doesn't have a description, show disabled button with tooltip
   if (!hasDescription) {
     return (
       <TooltipProvider>
@@ -93,7 +88,7 @@ export default function AIGenerationButton({
               </Link>
             </TooltipTrigger>
             <TooltipContent>
-              <p>AI flashcard generation is a Pro feature. Click to upgrade!</p>
+              <p>AI flashcard generation is a Pro feature. Click to upgrade.</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

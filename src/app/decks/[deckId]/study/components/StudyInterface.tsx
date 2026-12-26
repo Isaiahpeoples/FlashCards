@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,6 +19,7 @@ import {
   Shuffle,
 } from "lucide-react";
 import Link from "next/link";
+import { saveStudyResultAction } from "../actions";
 
 interface StudyCard {
   id: number;
@@ -43,56 +44,96 @@ interface StudyInterfaceProps {
   cards: StudyCard[];
 }
 
+function shuffleCards(cards: StudyCard[]) {
+  const next = [...cards];
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
 export default function StudyInterface({ deck, cards }: StudyInterfaceProps) {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [studyCards, setStudyCards] = useState<StudyCard[]>([...cards]);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [incorrectCount, setIncorrectCount] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, "correct" | "incorrect">>(
+    {}
+  );
   const [sessionCompleted, setSessionCompleted] = useState(false);
 
-  const handleFlip = () => {
-    setIsFlipped(!isFlipped);
+  const correctCount = useMemo(
+    () => Object.values(answers).filter((value) => value === "correct").length,
+    [answers]
+  );
+  const incorrectCount = useMemo(
+    () => Object.values(answers).filter((value) => value === "incorrect").length,
+    [answers]
+  );
+
+  const finishSession = async (
+    nextAnswers: Record<number, "correct" | "incorrect">
+  ) => {
+    const correct = Object.values(nextAnswers).filter(
+      (value) => value === "correct"
+    ).length;
+    const incorrect = Object.values(nextAnswers).filter(
+      (value) => value === "incorrect"
+    ).length;
+    const answered = correct + incorrect;
+    const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+    setSessionCompleted(true);
+    await saveStudyResultAction({
+      deckId: deck.id,
+      correct,
+      incorrect,
+      accuracy,
+    });
+  };
+
+  const goToCard = (index: number) => {
+    setCurrentCardIndex(index);
+    setIsFlipped(false);
   };
 
   const handleNext = () => {
     if (currentCardIndex < studyCards.length - 1) {
-      setCurrentCardIndex(currentCardIndex + 1);
-      setIsFlipped(false);
+      goToCard(currentCardIndex + 1);
     } else {
-      setSessionCompleted(true);
+      void finishSession(answers);
     }
   };
 
   const handlePrevious = () => {
     if (currentCardIndex > 0) {
-      setCurrentCardIndex(currentCardIndex - 1);
-      setIsFlipped(false);
+      goToCard(currentCardIndex - 1);
     }
   };
 
-  const handleCorrect = () => {
-    setCorrectCount(correctCount + 1);
-    handleNext();
-  };
+  const markAnswer = (value: "correct" | "incorrect") => {
+    const currentCard = studyCards[currentCardIndex];
+    const nextAnswers = { ...answers, [currentCard.id]: value };
+    setAnswers(nextAnswers);
 
-  const handleIncorrect = () => {
-    setIncorrectCount(incorrectCount + 1);
-    handleNext();
+    if (currentCardIndex < studyCards.length - 1) {
+      goToCard(currentCardIndex + 1);
+    } else {
+      void finishSession(nextAnswers);
+    }
   };
 
   const handleShuffle = () => {
-    const shuffled = [...studyCards].sort(() => Math.random() - 0.5);
-    setStudyCards(shuffled);
+    setStudyCards(shuffleCards(studyCards));
     setCurrentCardIndex(0);
     setIsFlipped(false);
+    setAnswers({});
   };
 
   const handleRestart = () => {
     setCurrentCardIndex(0);
     setIsFlipped(false);
-    setCorrectCount(0);
-    setIncorrectCount(0);
+    setAnswers({});
     setSessionCompleted(false);
     setStudyCards([...cards]);
   };
@@ -102,98 +143,78 @@ export default function StudyInterface({ deck, cards }: StudyInterfaceProps) {
       ? ((currentCardIndex + 1) / studyCards.length) * 100
       : 0;
 
-  // Keyboard event handler
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      // Only handle keyboard events during active study session (not on completion screen)
       if (sessionCompleted) return;
 
       switch (event.key) {
         case "ArrowLeft":
           event.preventDefault();
-          if (currentCardIndex > 0) {
-            setCurrentCardIndex(currentCardIndex - 1);
-            setIsFlipped(false);
-          }
+          handlePrevious();
           break;
         case "ArrowRight":
           event.preventDefault();
-          if (currentCardIndex < studyCards.length - 1) {
-            setCurrentCardIndex(currentCardIndex + 1);
-            setIsFlipped(false);
-          } else {
-            setSessionCompleted(true);
-          }
+          handleNext();
           break;
-        case " ": // Spacebar
+        case " ":
           event.preventDefault();
-          setIsFlipped(!isFlipped);
+          setIsFlipped((value) => !value);
           break;
         default:
           break;
       }
     };
 
-    // Add event listener
     window.addEventListener("keydown", handleKeyDown);
-
-    // Cleanup function to remove event listener
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [currentCardIndex, studyCards.length, isFlipped, sessionCompleted]);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
 
   if (sessionCompleted) {
+    const answered = correctCount + incorrectCount;
     const accuracy =
-      studyCards.length > 0
-        ? Math.round((correctCount / studyCards.length) * 100)
-        : 0;
+      answered > 0 ? Math.round((correctCount / answered) * 100) : 0;
 
     return (
-      <div className="container mx-auto py-8">
-        <div className="max-w-2xl mx-auto">
-          <Card>
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl">
-                Study Session Complete!
-              </CardTitle>
-              <CardDescription>Great job studying {deck.title}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="space-y-2">
-                  <div className="text-2xl font-bold text-green-600">
-                    {correctCount}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Correct</div>
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+        <Card>
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">Study session complete</CardTitle>
+            <CardDescription>Nice work studying {deck.title}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="space-y-2">
+                <div className="text-2xl font-bold text-green-500">
+                  {correctCount}
                 </div>
-                <div className="space-y-2">
-                  <div className="text-2xl font-bold text-red-600">
-                    {incorrectCount}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Incorrect</div>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-2xl font-bold">{accuracy}%</div>
-                  <div className="text-sm text-muted-foreground">Accuracy</div>
-                </div>
+                <div className="text-sm text-muted-foreground">Correct</div>
               </div>
+              <div className="space-y-2">
+                <div className="text-2xl font-bold text-red-500">
+                  {incorrectCount}
+                </div>
+                <div className="text-sm text-muted-foreground">Incorrect</div>
+              </div>
+              <div className="space-y-2">
+                <div className="text-2xl font-bold">{accuracy}%</div>
+                <div className="text-sm text-muted-foreground">Accuracy</div>
+              </div>
+            </div>
 
-              <div className="flex gap-4">
-                <Button onClick={handleRestart} className="flex-1">
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  Study Again
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button onClick={handleRestart} className="flex-1">
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Study Again
+              </Button>
+              <Link href={`/decks/${deck.id}`} className="flex-1">
+                <Button variant="outline" className="w-full">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Deck
                 </Button>
-                <Link href={`/decks/${deck.id}`} className="flex-1">
-                  <Button variant="outline" className="w-full">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Deck
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -201,118 +222,107 @@ export default function StudyInterface({ deck, cards }: StudyInterfaceProps) {
   const currentCard = studyCards[currentCardIndex];
 
   return (
-    <div className="container mx-auto py-8">
-      <div className="max-w-2xl mx-auto">
-        {/* Navigation */}
-        <div className="mb-6">
-          <Link href={`/decks/${deck.id}`}>
-            <Button variant="ghost" className="mb-4">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Deck
-            </Button>
-          </Link>
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+      <div className="mb-6">
+        <Link href={`/decks/${deck.id}`}>
+          <Button variant="ghost" className="mb-4">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Deck
+          </Button>
+        </Link>
+      </div>
+
+      <div className="mb-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">{deck.title}</h1>
+          <Button variant="outline" size="sm" onClick={handleShuffle}>
+            <Shuffle className="mr-2 h-4 w-4" />
+            Shuffle
+          </Button>
         </div>
 
-        {/* Study Header */}
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-4">
-            <h1 className="text-2xl font-bold">{deck.title}</h1>
-            <Button variant="outline" size="sm" onClick={handleShuffle}>
-              <Shuffle className="mr-2 h-4 w-4" />
-              Shuffle
-            </Button>
+        <div className="space-y-2">
+          <div className="flex justify-between text-sm text-muted-foreground">
+            <span>
+              Card {currentCardIndex + 1} of {studyCards.length}
+            </span>
+            <span>
+              {correctCount} correct, {incorrectCount} incorrect
+            </span>
           </div>
-
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm text-muted-foreground">
-              <span>
-                Card {currentCardIndex + 1} of {studyCards.length}
-              </span>
-              <span>
-                {correctCount} correct, {incorrectCount} incorrect
-              </span>
-            </div>
-            <Progress value={progress} className="w-full" />
-            <div className="text-xs text-muted-foreground text-center">
-              Use ← → arrow keys to navigate • Spacebar to flip
-            </div>
+          <Progress value={progress} className="w-full" />
+          <div className="text-center text-xs text-muted-foreground">
+            Use arrow keys to navigate and spacebar to flip
           </div>
         </div>
+      </div>
 
-        {/* Flashcard */}
-        <div className="mb-6">
-          <Card
-            className="h-80 cursor-pointer transition-all duration-300 hover:shadow-lg"
-            onClick={handleFlip}
+      <button
+        type="button"
+        onClick={() => setIsFlipped((value) => !value)}
+        className="flip-card mb-6 h-80 w-full text-left"
+        aria-label="Flip flashcard"
+      >
+        <div className={`flip-card-inner h-full ${isFlipped ? "is-flipped" : ""}`}>
+          <div className="flip-card-face flex flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center">
+            <p className="mb-4 text-sm text-muted-foreground">Front</p>
+            <p className="text-lg leading-relaxed">{currentCard.front}</p>
+            <p className="mt-6 text-sm text-muted-foreground">
+              Click to reveal answer
+            </p>
+          </div>
+          <div className="flip-card-face flip-card-back flex flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center">
+            <p className="mb-4 text-sm text-muted-foreground">Back</p>
+            <p className="text-lg leading-relaxed">{currentCard.back}</p>
+          </div>
+        </div>
+      </button>
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            variant="outline"
+            onClick={handlePrevious}
+            disabled={currentCardIndex === 0}
           >
-            <CardContent className="h-full flex items-center justify-center p-8">
-              <div className="text-center">
-                <div className="text-sm text-muted-foreground mb-4">
-                  {isFlipped ? "Back" : "Front"}
-                </div>
-                <div className="text-lg leading-relaxed">
-                  {isFlipped ? currentCard.back : currentCard.front}
-                </div>
-                {!isFlipped && (
-                  <div className="mt-6 text-sm text-muted-foreground">
-                    Click to reveal answer
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Previous
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => setIsFlipped((value) => !value)}
+          >
+            <RotateCcw className="mr-2 h-4 w-4" />
+            Flip Card
+          </Button>
+
+          <Button variant="outline" onClick={handleNext}>
+            {currentCardIndex === studyCards.length - 1 ? "Finish" : "Next"}
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
         </div>
 
-        {/* Controls */}
-        <div className="space-y-4">
-          {/* Navigation Controls */}
-          <div className="flex justify-between items-center">
+        {isFlipped && (
+          <div className="flex gap-4">
             <Button
-              variant="outline"
-              onClick={handlePrevious}
-              disabled={currentCardIndex === 0}
+              variant="destructive"
+              onClick={() => markAnswer("incorrect")}
+              className="flex-1"
             >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Previous
+              <XCircle className="mr-2 h-4 w-4" />
+              Incorrect
             </Button>
-
-            <Button variant="outline" onClick={handleFlip}>
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Flip Card
-            </Button>
-
             <Button
-              variant="outline"
-              onClick={handleNext}
-              disabled={currentCardIndex === studyCards.length - 1}
+              variant="default"
+              onClick={() => markAnswer("correct")}
+              className="flex-1 bg-green-600 hover:bg-green-700"
             >
-              Next
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <CheckCircle className="mr-2 h-4 w-4" />
+              Correct
             </Button>
           </div>
-
-          {/* Answer Controls (only show when card is flipped) */}
-          {isFlipped && (
-            <div className="flex gap-4">
-              <Button
-                variant="destructive"
-                onClick={handleIncorrect}
-                className="flex-1"
-              >
-                <XCircle className="mr-2 h-4 w-4" />
-                Incorrect
-              </Button>
-              <Button
-                variant="default"
-                onClick={handleCorrect}
-                className="flex-1 bg-green-600 hover:bg-green-700"
-              >
-                <CheckCircle className="mr-2 h-4 w-4" />
-                Correct
-              </Button>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

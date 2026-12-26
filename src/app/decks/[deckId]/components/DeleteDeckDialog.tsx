@@ -74,12 +74,12 @@ export default function DeleteDeckDialog({
         </DialogHeader>
 
         <div className="py-4">
-          <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded border-l-4 border-destructive">
+          <div className="rounded border-l-4 border-destructive bg-muted p-3">
             <p className="text-sm font-medium mb-1">Deck Title:</p>
             <p className="text-sm text-muted-foreground">{deckTitle}</p>
             {cardCount > 0 && (
               <p className="text-sm text-destructive mt-2">
-                ⚠️ This will permanently delete {cardCount} card
+                This will permanently delete {cardCount} card
                 {cardCount !== 1 ? "s" : ""}
               </p>
             )}

@@ -64,7 +64,7 @@ export default function DeleteCardDialog({
         </DialogHeader>
 
         <div className="py-4">
-          <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded border-l-4 border-destructive">
+          <div className="rounded border-l-4 border-destructive bg-muted p-3">
             <p className="text-sm font-medium mb-1">Card Front:</p>
             <p className="text-sm text-muted-foreground">{cardFront}</p>
           </div>

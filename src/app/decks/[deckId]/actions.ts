@@ -2,6 +2,7 @@
 
 import {
   createCard,
+  createCards,
   updateCard,
   deleteCard,
   updateDeck,
@@ -12,6 +13,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 import { generateFlashcardsWithAI } from "@/lib/ai";
+import { getPublicErrorMessage } from "@/lib/errors";
 
 // Validation schemas
 const CreateCardSchema = z.object({
@@ -89,7 +91,7 @@ export async function createCardAction(input: CreateCardInput) {
     console.error("Error creating card:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Failed to create card",
+      error: getPublicErrorMessage(error, "Failed to create card"),
     };
   }
 }
@@ -129,7 +131,7 @@ export async function updateCardAction(input: UpdateCardInput) {
     console.error("Error updating card:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Failed to update card",
+      error: getPublicErrorMessage(error, "Failed to update card"),
     };
   }
 }
@@ -157,7 +159,7 @@ export async function deleteCardAction(input: DeleteCardInput) {
     console.error("Error deleting card:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Failed to delete card",
+      error: getPublicErrorMessage(error, "Failed to delete card"),
     };
   }
 }
@@ -172,20 +174,31 @@ export async function updateDeckAction(input: UpdateDeckInput) {
     });
 
     if (!updatedDeck) {
-      throw new Error("Deck not found or unauthorized");
+      return {
+        success: false,
+        error: "Deck not found or unauthorized",
+      };
     }
 
     // Revalidate the deck page to show updated data
     revalidatePath(`/decks/${validatedInput.deckId}`);
 
     return { success: true, deck: updatedDeck };
-  } catch (error) {
+  } catch (error: unknown) {
     if (error instanceof z.ZodError) {
-      throw new Error(
-        `Validation failed: ${error.errors.map((e) => e.message).join(", ")}`
-      );
+      return {
+        success: false,
+        error: `Validation failed: ${error.errors
+          .map((e: z.ZodIssue) => e.message)
+          .join(", ")}`,
+      };
     }
-    throw error;
+
+    console.error("Error updating deck:", error);
+    return {
+      success: false,
+      error: getPublicErrorMessage(error, "Failed to update deck"),
+    };
   }
 }
 
@@ -212,7 +225,7 @@ export async function deleteDeckAction(input: DeleteDeckInput) {
     console.error("Error deleting deck:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Failed to delete deck",
+      error: getPublicErrorMessage(error, "Failed to delete deck"),
     };
   }
 }
@@ -266,16 +279,13 @@ export async function generateAIFlashcardsAction(input: AIGenerationInput) {
       "medium"
     );
 
-    // 5. Save generated cards to database (using centralized queries)
-    const createdCards = [];
-    for (const flashcard of result.flashcards) {
-      const card = await createCard({
-        deckId: validatedInput.deckId,
+    const createdCards = await createCards(
+      validatedInput.deckId,
+      result.flashcards.map((flashcard) => ({
         front: flashcard.front,
         back: flashcard.back,
-      });
-      createdCards.push(card);
-    }
+      }))
+    );
 
     // 6. Revalidate the deck page to show the new cards
     revalidatePath(`/decks/${validatedInput.deckId}`);
@@ -316,10 +326,7 @@ export async function generateAIFlashcardsAction(input: AIGenerationInput) {
 
     return {
       success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to generate flashcards",
+      error: getPublicErrorMessage(error, "Failed to generate flashcards"),
     };
   }
 }

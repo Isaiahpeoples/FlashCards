@@ -8,6 +8,22 @@ interface StudyPageProps {
   }>;
 }
 
+export async function generateMetadata({ params }: StudyPageProps) {
+  const resolvedParams = await params;
+  const deckId = parseInt(resolvedParams.deckId);
+
+  if (isNaN(deckId)) {
+    return { title: "Study" };
+  }
+
+  try {
+    const deck = await getDeckById(deckId);
+    return { title: deck?.title ? `Study ${deck.title}` : "Study" };
+  } catch {
+    return { title: "Study" };
+  }
+}
+
 export default async function StudyPage({ params }: StudyPageProps) {
   const resolvedParams = await params;
   const deckId = parseInt(resolvedParams.deckId);

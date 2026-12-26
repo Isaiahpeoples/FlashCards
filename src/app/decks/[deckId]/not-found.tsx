@@ -10,7 +10,7 @@ import { ArrowLeft, AlertTriangle } from "lucide-react";
 
 export default function DeckNotFound() {
   return (
-    <div className="container mx-auto py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
         <div className="mb-6">
           <Link href="/dashboard">

@@ -5,21 +5,20 @@
 <div align="center" id="toc">
   <ul style="list-style: none">
     <summary>
-      <h1>🃏 FlashCards – AI-Powered Flashcards 🃏</h1>
+      <h1>Flash Cards – AI-Powered Flashcards</h1>
     </summary>
   </ul>
 </div>
 
 <div align="center">
 
-[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](https://github.com/isaiahpeoples/FlashCards)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/isaiahpeoples/FlashCards)
 [![Built With](https://img.shields.io/badge/Built_with-Next.js_15-blue)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/Language-TypeScript-blue)](https://www.typescriptlang.org/)
 [![UI](https://img.shields.io/badge/UI-TailwindCSS_+_Shadcn_UI-blue)](https://ui.shadcn.com/)
 [![Auth](https://img.shields.io/badge/Auth-Clerk-blue)](https://clerk.com/)
 [![Database](https://img.shields.io/badge/Database-Neon_PostgreSQL_+_Drizzle-blue)](https://neon.tech/)
-[![Payments](https://img.shields.io/badge/Payments-Stripe-blue)](https://stripe.com/)
-[![AI](https://img.shields.io/badge/Built_with-Cursor_AI-blue)](https://cursor.sh/)
+[![AI](https://img.shields.io/badge/AI-OpenAI-blue)](https://platform.openai.com/)
 
 [![Deploy](https://img.shields.io/badge/Deploy-Vercel-brightgreen)](https://vercel.com/)
 [![Live](https://img.shields.io/badge/Live-Demo-brightgreen)](https://flash-cards-six-brown.vercel.app/)
@@ -27,63 +26,64 @@
 </div>
 <br/>
 
-## 💡 Project Overview
+## Project Overview
 
-**FlashCards** is a modern, AI-powered **flashcards SaaS application** built entirely by prompting **Cursor AI**.  
-With **Next.js 15**, **TypeScript**, **Clerk**, **Stripe**, and **Neon PostgreSQL**, this project shows how to build **production-grade SaaS platforms** without writing boilerplate code by hand.  
+**Flash Cards** is a study SaaS for creating decks, generating cards with AI, and reviewing them in a focused study session.
 
-Users can:  
-- Create accounts, sign in, and manage their profiles.  
-- Build flashcard decks and add cards.  
-- Upgrade to a **Pro subscription plan** with Stripe billing.  
-- Access a full billing portal for plan management, invoices, and subscription changes.  
-
-<br/>
-
-## 🚀 Technologies Used
-
-| Technology            | Description |
-|-----------------------|-------------|
-| **Next.js 15 (App Router)** | ⚡ Full-stack React framework for routes and APIs. |
-| **TypeScript**        | 🔒 Type-safe, scalable codebase. |
-| **Tailwind CSS**      | 🎨 Utility-first CSS framework. |
-| **Shadcn UI**         | 🧩 Accessible, production-ready components. |
-| **Clerk**             | 🔐 Authentication, role-based access, and billing integration. |
-| **Stripe**            | 💳 One-time payments + SaaS subscriptions with billing portal. |
-| **Neon PostgreSQL**   | 🗃️ Serverless database with scaling built-in. |
-| **Drizzle ORM**       | 📝 Type-safe queries, schema, and migrations. |
-| **Cursor AI (Agent Mode)** | 🤖 Handles all coding via structured prompting. |
-| **MCP (Model Context Protocol)** | 🔌 Connects Cursor directly to Neon DB for schema + seed generation. |
+Users can:
+- Create an account, sign in, and manage decks
+- Add cards by hand or generate a set with Pro AI
+- Study with flip, shuffle, and session scoring
+- Upgrade through Clerk billing for unlimited decks and AI generation
+- Open a demo account with ready-made decks
 
 <br/>
 
-## 📑 Key Features
+## Technologies Used
 
-- 🃏 **Flashcards App** – Users create decks and cards for studying.  
-- 💼 **SaaS Subscriptions** – Pro plan with monthly/yearly billing via Stripe + Clerk.  
-- 🔐 **Full Authentication** – Secure login, roles, and access control via Clerk.  
-- 🧾 **Billing Portal** – Manage subscriptions, update payment methods, view invoices.  
-- 📧 **Transactional Emails** – Sign-up, purchase, and subscription confirmations.  
-- ⚡ **AI-Driven Development** – Entirely built with Cursor AI prompts.  
-- 🗃️ **MCP + Drizzle + Neon** – AI-driven schema generation, queries, and seed data.  
-- 🎨 **Modern UI** – Tailwind + Shadcn UI for sleek, accessible interfaces.  
-
-<br/>
-
-## 📸 Project Screenshot
-
-![FlashCards Preview](https://online-project-images.s3.us-east-2.amazonaws.com/flashcards/FlashCards-1.png)
-
-*A clean, responsive SaaS platform for studying with flashcards.*
+| Technology | Description |
+|------------|-------------|
+| **Next.js 15 (App Router)** | Full-stack React framework for routes and server actions. |
+| **TypeScript** | Type-safe application code. |
+| **Tailwind CSS** | Utility-first styling. |
+| **Shadcn UI** | Accessible UI components. |
+| **Clerk** | Authentication and subscription billing. |
+| **Neon PostgreSQL** | Serverless database. |
+| **Drizzle ORM** | Type-safe schema and queries. |
+| **OpenAI** | AI flashcard generation for Pro users. |
 
 <br/>
 
-## 🔧 Installation & Setup 🔧
+## Key Features
+
+- **Deck management** – Create, edit, and delete decks and cards.
+- **Study mode** – Flip cards, shuffle, mark answers, and save the last score.
+- **AI generation** – Pro users can generate cards from a deck description.
+- **Free and Pro plans** – Free accounts can keep 3 decks. Pro unlocks unlimited decks and AI.
+- **Demo account** – One-click demo sign-in with sample decks.
+- **Responsive UI** – Layouts for phone, tablet, and desktop.
+
+<br/>
+
+## Demo Account
+
+Use **Try the demo** on the homepage, or sign in with:
+
+```
+Email: demo@flashcards.dev
+Password: FlashCardsDemo2026!
+```
+
+The demo account is seeded with Spanish, capitals, and study-skills decks.
+
+<br/>
+
+## Installation & Setup
 
 1. **Clone the repository**:
 ```bash
-git clone https://github.com/USERNAME/flashcards.git
-cd flashcards
+git clone https://github.com/isaiahpeoples/FlashCards.git
+cd FlashCards
 ```
 
 2. **Install dependencies**:
@@ -91,84 +91,62 @@ cd flashcards
 npm install
 ```
 
-3. **Environment variables: Configure the .env file with the following keys**:
+3. **Environment variables**: copy `.env.example` to `.env` and fill in the keys.
 
 ```
 # Clerk
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
 
-# Stripe
-STRIPE_PUBLIC_KEY=
-STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=
+# Optional demo account
+DEMO_USER_EMAIL=demo@flashcards.dev
 
 # Database (Neon + Drizzle)
 DATABASE_URL=
-DIRECT_URL=
+
+# OpenAI
+OPENAI_API_KEY=
 
 # App Config
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-4. **Run database migrations with Drizzle:**:
+4. **Apply the database schema**:
 ```bash
 npx drizzle-kit push
+```
+
+Or, if you prefer committed migrations:
+
+```bash
+npm run db:migrate
 ```
 
 5. **Start the development server**:
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Open [http://localhost:3000](http://localhost:3000).
 
 <br/>
 
-## 📂 Project Structure 📂
+## Project Structure
 
-- **/app: Next.js routes, API endpoints, and pages**
-
-- **/components: Reusable UI and form components**
-
-- **/lib: Utilities, helpers, and integrations (Stripe, Clerk, etc)**
-
-- **/db: Drizzle ORM schemas, migrations, and queries**
-
-- **/public: Static assets and images**
+- **`src/app`**: Routes, server actions, and the demo login API
+- **`src/components`**: Header, footer, demo sign-in, and UI primitives
+- **`src/db`**: Drizzle schema and queries
+- **`src/lib`**: AI generation, demo seed data, Clerk styling, and public error messages
+- **`drizzle`**: Generated SQL migrations
+- **`public`**: Static assets
 
 <br/>
 
-## 📌 Learn More 📌
+## Live Demo
 
-- [Next.js Documentation](https://nextjs.org/docs)  
-- [TypeScript Documentation](https://www.typescriptlang.org/docs/)  
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)  
-- [Shadcn UI Documentation](https://ui.shadcn.com/docs)  
-- [Clerk Documentation](https://clerk.com/docs)  
-- [Stripe Docs](https://stripe.com/docs)  
-- [Neon PostgreSQL Docs](https://neon.tech/docs/introduction)  
-- [Drizzle ORM Docs](https://orm.drizzle.team/docs/overview)  
-- [Cursor AI Docs](https://cursor.sh/docs)  
+[Flash Cards Live Demo](https://flash-cards-six-brown.vercel.app/)
 
 <br/>
 
-## 🌐 Live Demo
-
-Check out the live version:  
-👉 [FlashCards Live Demo](https://flash-cards-six-brown.vercel.app/)
-
-<br/>
-
-### ⭐️ Support ⭐️
-If you found this project helpful or interesting, please give it a ⭐️! Your support helps to grow the project and boosts visibility. Thank you!
+### Support
+If you found this project helpful, please give it a star.

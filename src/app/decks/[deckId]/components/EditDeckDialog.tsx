@@ -39,13 +39,17 @@ export default function EditDeckDialog({
     setIsSubmitting(true);
 
     try {
-      await updateDeckAction({
+      const result = await updateDeckAction({
         deckId,
         title: title.trim(),
         description: description.trim() || undefined,
       });
-      toast.success("Deck updated successfully!");
-      setOpen(false);
+      if (result.success) {
+        toast.success("Deck updated successfully!");
+        setOpen(false);
+      } else {
+        toast.error(result.error || "Failed to update deck");
+      }
     } catch (error) {
       toast.error("Failed to update deck");
       console.error("Failed to update deck:", error);
