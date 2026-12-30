@@ -59,7 +59,7 @@ Users can:
 
 ## 📸 Project Screenshot
 
-![FlashCards Preview](https://online-project-images.s3.us-east-2.amazonaws.com/flashcards/FlashCards-1.png)
+![FlashCards Preview](https://online-project-images.s3.us-east-2.amazonaws.com/flashcards/flashcards.png)
 
 *A clean, responsive SaaS platform for studying with flashcards.*
 
